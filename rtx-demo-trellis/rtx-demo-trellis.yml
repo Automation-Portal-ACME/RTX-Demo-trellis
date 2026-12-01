@@ -1,0 +1,35 @@
+---
+version: 3
+
+images:
+  base_image:
+    name: registry.redhat.io/ansible-automation-platform/ee-minimal-rhel9:2.18
+
+dependencies:
+  python_interpreter:
+    python_path: /usr/bin/python3.12
+
+  galaxy:
+    collections:
+      - name: ansible.posix
+        version: "2.2.0"
+        source: private_hub_rh_certified
+      - name: ansible.mysql
+        version: "5.0.1"
+        source: private_hub_community
+      - name: infra.windows_ops
+        version: "2.0.1"
+        source: private_hub_validated
+
+additional_build_steps:
+  prepend_base:
+    - prepend_galaxy:
+    - - COPY _build/configs/ansible.cfg /etc/ansible/ansible.cfg
+  prepend_galaxy:
+    - ARG ANSIBLE_GALAXY_SERVER_PRIVATE_HUB_VALIDATED_TOKEN
+    - ARG ANSIBLE_GALAXY_SERVER_PRIVATE_HUB_PUBLISHED_TOKEN
+    - ARG ANSIBLE_GALAXY_SERVER_PRIVATE_HUB_RH_CERTIFIED_TOKEN
+    - ARG ANSIBLE_GALAXY_SERVER_PRIVATE_HUB_COMMUNITY_TOKEN
+
+options:
+  package_manager_path: /usr/bin/microdnf
